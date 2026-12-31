@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f8">
   <meta name="description" content="패션과 메이크업으로 나만의 스타일을 완성하는 제니의 뷰티 메이커">
+  <link rel="icon" href="data:,">
   <title>제니의 뷰티 메이커</title>
   <style>
     :root {
@@ -347,7 +348,7 @@
       const state = {
         zone: "outfit",
         category: "outerwear",
-        selected: { outerwear: null, tops: null, bottoms: null, shoes: null, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null },
+        selected: { outerwear: null, tops: 4, bottoms: 3, shoes: 0, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null },
         contest: readStore("jenny-contest", []),
         votes: readStore("jenny-votes", []),
         hairColor: null
@@ -622,13 +623,13 @@
       }
 
       function resetLook() {
-        state.selected = { outerwear: null, tops: null, bottoms: null, shoes: null, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null };
+        state.selected = { outerwear: null, tops: 4, bottoms: 3, shoes: 0, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null };
         state.hairColor = null;
         byId("look-name").value = "설레는 봄날";
         renderItems();
         renderDoll();
         updateSummary();
-        toast("제니가 처음 모습으로 돌아왔어요.");
+        toast("제니가 기본 코디로 돌아왔어요.");
       }
 
       function lookSnapshot(title, nickname) {
