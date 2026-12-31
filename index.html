@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f8">
+  <meta name="description" content="패션과 메이크업으로 나만의 스타일을 완성하는 제니의 뷰티 메이커">
+  <title>제니의 뷰티 메이커</title>
+  <style>
+    :root {
+      --ink: #413544;
+      --muted: #9a8d9d;
+      --pink: #ec759f;
+      --pink-deep: #d95786;
+      --pink-pale: #fff0f5;
+      --purple: #8b72bd;
+      --line: #f1e7ec;
+      --surface: #fff;
+      --shadow: 0 14px 40px #68486112;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: #fff8f8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 48% 10%, #fff 0, #fff9fb 45%, #fff5f3 100%); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app-shell { max-width: 1440px; min-height: 100vh; padding: 22px 34px 28px; margin: auto; }
+    .topbar { display: flex; align-items: center; gap: 24px; justify-content: space-between; min-height: 64px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+    .brand-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 17px; background: linear-gradient(145deg,#ffc6d9,#f58fb3); color: white; font-size: 25px; box-shadow: 0 8px 18px #ee8cad42; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -.7px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .3px; }
+    .top-center { color: #a697a4; font-size: 12px; text-align: center; }
+    .top-actions { display: flex; justify-content: flex-end; gap: 9px; min-width: 240px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 13px; padding: 10px 14px; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; transition: .18s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 7px 18px #72536716; }
+    .button.primary { border-color: transparent; color: white; background: linear-gradient(120deg,#ef80a5,#d968a2); box-shadow: 0 7px 17px #e8789b30; }
+    .button.soft { background: var(--pink-pale); border-color: #ffe1eb; color: var(--pink-deep); }
+    .button.small { padding: 8px 10px; border-radius: 11px; font-size: 11px; }
+    .zone-tabs { display: flex; align-items: center; gap: 8px; padding: 5px; margin-bottom: 17px; width: fit-content; border: 1px solid #f2e7ec; border-radius: 15px; background: #fff; box-shadow: 0 5px 16px #7658670a; }
+    .zone-tab { border: 0; border-radius: 11px; background: transparent; padding: 10px 18px; color: #948597; font-size: 13px; font-weight: 750; cursor: pointer; }
+    .zone-tab.active { color: white; background: linear-gradient(115deg,#ec7aa2,#cb83b9); box-shadow: 0 5px 12px #e47ca134; }
+    .zone-caption { padding-left: 7px; color: #a99aa8; font-size: 11px; }
+    .studio { display: grid; grid-template-columns: minmax(260px, 310px) minmax(360px, 1fr) minmax(215px, 260px); gap: 18px; align-items: stretch; min-height: 715px; }
+    .panel { min-width: 0; border: 1px solid #f0e5eb; border-radius: 22px; background: rgb(255 255 255 / .9); box-shadow: var(--shadow); }
+    .wardrobe { display: flex; flex-direction: column; overflow: hidden; }
+    .panel-head { padding: 19px 19px 13px; }
+    .panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .panel-head h2 { margin: 0; font-size: 16px; letter-spacing: -.5px; }
+    .panel-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .count-pill { flex: none; border-radius: 99px; padding: 5px 9px; background: #fff2f6; color: var(--pink-deep); font-size: 10px; font-weight: 800; }
+    .category-scroll { flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #ecdce4 transparent; }
+    .category-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 2px 15px 14px; }
+    .category-btn { display: flex; min-height: 61px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid #f3eaf0; border-radius: 13px; background: #fff; color: #8e8291; font-size: 10px; font-weight: 700; cursor: pointer; transition: .18s; }
+    .category-btn span:first-child { font-size: 18px; }
+    .category-btn:hover, .category-btn.active { border-color: #f2b4cb; color: var(--pink-deep); background: #fff5f8; }
+    .item-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 0 15px 16px; }
+    .item-card { position: relative; display: flex; min-height: 91px; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 6px 8px; overflow: hidden; border: 1px solid #f1e8ed; border-radius: 14px; background: #fff; text-align: center; cursor: grab; transition: .18s ease; user-select: none; }
+    .item-card:active { cursor: grabbing; }
+    .item-card:hover, .item-card.selected { border-color: #ed9fbb; background: #fff7fa; box-shadow: 0 5px 14px #e27c9b17; transform: translateY(-2px); }
+    .item-card.selected:after { content: "✓"; position: absolute; top: 5px; right: 7px; color: var(--pink-deep); font-size: 11px; font-weight: 900; }
+    .item-art { display: grid; place-items: center; width: 48px; height: 45px; border-radius: 13px; background: var(--swatch, #fff1f5); font-size: 24px; }
+    .item-name { color: #645869; font-size: 10px; line-height: 1.3; }
+    .item-card .sub-label { color: #aa9baa; font-size: 9px; }
+    .makeup-swatch { width: 31px; height: 31px; border: 3px solid white; border-radius: 50%; background: var(--swatch); box-shadow: 0 1px 5px #60495b2b; }
+    .collection-footer { padding: 11px 16px 14px; border-top: 1px solid #f5edf1; color: #a394a2; font-size: 10px; line-height: 1.5; }
+    .collection-footer strong { color: var(--pink-deep); }
+    .stage-column { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+    .stage-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stage-title { display: flex; align-items: center; gap: 9px; }
+    .stage-title h2 { margin: 0; font-size: 16px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #72cfaa; box-shadow: 0 0 0 4px #72cfaa1c; }
+    .stage-toolbar-actions { display: flex; gap: 7px; }
+    .stage { position: relative; display: flex; min-height: 638px; flex: 1; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #f0e1e9; border-radius: 25px; background: linear-gradient(150deg,#fff9fc 0%,#fff0f5 46%,#f6efff 100%); box-shadow: var(--shadow); }
+    .stage:before { content: ""; position: absolute; width: 335px; height: 335px; top: 35px; left: 50%; border-radius: 50%; background: #fff9fc; transform: translateX(-50%); box-shadow: 0 18px 65px #c789ab12; }
+    .stage:after { content: ""; position: absolute; width: 310px; height: 29px; bottom: 32px; left: 50%; border-radius: 50%; background: #ae799b18; filter: blur(7px); transform: translateX(-50%); }
+    .stage.drop-active { outline: 3px dashed #e879a4; outline-offset: -12px; background-color: #fff0f7; }
+    .stage-hint { position: absolute; z-index: 2; top: 16px; left: 50%; width: max-content; max-width: 90%; padding: 8px 12px; border: 1px solid #f8e5ed; border-radius: 99px; background: #ffffffd9; color: #9a8194; font-size: 10px; transform: translateX(-50%); }
+    .doll { position: relative; z-index: 1; width: min(100%, 398px); height: auto; max-height: 615px; overflow: visible; filter: drop-shadow(0 10px 10px #6948600b); }
+    .stage-deco { position: absolute; z-index: 0; color: #e9a9c1; font-size: 19px; animation: twinkle 3s ease-in-out infinite; }
+    .stage-deco.one { top: 20%; left: 13%; }.stage-deco.two { top: 36%; right: 10%; animation-delay: .9s; }.stage-deco.three { bottom: 19%; left: 15%; animation-delay: 1.7s; }
+    @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.8) rotate(-10deg); } 50% { opacity: 1; transform: scale(1.13) rotate(10deg); } }
+    .rightbar { display: flex; flex-direction: column; gap: 13px; }
+    .profile-card { padding: 19px; }
+    .profile-top { display: flex; align-items: center; gap: 11px; }
+    .profile-avatar { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 17px; background: linear-gradient(145deg,#ffe4ee,#f8d7ff); font-size: 26px; }
+    .profile-top h2 { margin: 0; font-size: 14px; }
+    .profile-top p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .profile-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 18px; }
+    .stat { padding: 10px 5px; border-radius: 12px; background: #fff7f9; text-align: center; }
+    .stat strong { display: block; color: #594b5d; font-size: 14px; }
+    .stat span { display: block; margin-top: 4px; color: #a496a5; font-size: 9px; }
+    .look-card { padding: 17px; }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .card-heading h3 { margin: 0; font-size: 13px; }
+    .card-heading span { color: #b09ead; font-size: 10px; }
+    .look-name-input { width: 100%; height: 39px; padding: 0 11px; border: 1px solid #f0e5ec; border-radius: 11px; outline: 0; color: var(--ink); background: #fff; font-size: 11px; }
+    .look-name-input:focus { border-color: #eda5bf; box-shadow: 0 0 0 3px #f8e3ec; }
+    .look-summary { display: grid; gap: 8px; margin-top: 13px; }
+    .summary-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #9a8d9d; font-size: 10px; }
+    .summary-row strong { max-width: 118px; overflow: hidden; color: #615565; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .progress-card { padding: 16px 17px; }
+    .progress-row { display: flex; justify-content: space-between; color: #968899; font-size: 10px; }
+    .progress-row strong { color: var(--pink-deep); }
+    .progress-track { height: 7px; margin-top: 10px; border-radius: 99px; background: #f4e9ef; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#ed80a5,#bf88ce); transition: width .3s; }
+    .contest-panel { display: none; padding: 21px; min-height: 640px; }
+    .contest-panel.active { display: block; }
+    .contest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+    .contest-head h2 { margin: 0; font-size: 19px; }
+    .contest-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .contest-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 13px; }
+    .contest-entry { padding: 13px; border: 1px solid var(--line); border-radius: 17px; background: #fff; }
+    .contest-avatar { display: grid; place-items: center; height: 112px; margin-bottom: 11px; border-radius: 13px; background: linear-gradient(145deg,#fff1f5,#f4edff); font-size: 52px; }
+    .contest-entry h3 { overflow: hidden; margin: 0; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .contest-entry p { margin: 5px 0 10px; color: var(--muted); font-size: 10px; }
+    .vote-button { width: 100%; border: 1px solid #f4d8e4; border-radius: 10px; padding: 7px; background: #fff7fa; color: var(--pink-deep); font-size: 10px; font-weight: 750; cursor: pointer; }
+    .vote-button:disabled { cursor: default; opacity: .65; }
+    .empty-contest { grid-column: 1/-1; padding: 70px 20px; border: 1px dashed #ecd9e3; border-radius: 18px; color: #a194a2; text-align: center; font-size: 12px; line-height: 1.8; }
+    .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: none; place-items: center; padding: 20px; background: #36233a70; backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(100%, 405px); padding: 25px; border: 1px solid #f4e6ed; border-radius: 23px; background: white; box-shadow: 0 24px 90px #3e24422e; }
+    .modal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    .modal-top h2 { margin: 0; font-size: 18px; }
+    .modal-top p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .close-modal { width: 31px; height: 31px; border: 0; border-radius: 50%; background: #fff2f6; color: #9d778a; font-size: 19px; cursor: pointer; }
+    .form-label { display: block; margin: 13px 0 7px; color: #716377; font-size: 11px; font-weight: 700; }
+    .modal .button { width: 100%; margin-top: 17px; }
+    .toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; padding: 12px 17px; border-radius: 13px; background: #413544; color: white; box-shadow: 0 10px 30px #4634492e; font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%,12px); transition: .22s; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    .mobile-categories { display: none; }
+    @media (max-width: 1080px) {
+      .app-shell { padding: 18px 20px 25px; }
+      .studio { grid-template-columns: minmax(240px, 285px) minmax(330px,1fr); }
+      .rightbar { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1.2fr 1fr; }
+      .stage { min-height: 620px; }
+    }
+    @media (max-width: 700px) {
+      .app-shell { padding: 12px 12px 20px; }
+      .topbar { gap: 8px; min-height: 53px; margin-bottom: 11px; }
+      .brand { min-width: 0; gap: 8px; }
+      .brand-mark { width: 39px; height: 39px; border-radius: 14px; font-size: 21px; }
+      .brand h1 { font-size: 15px; }
+      .brand p, .top-center { display: none; }
+      .top-actions { min-width: 0; gap: 6px; }
+      .top-actions .button { padding: 9px 10px; font-size: 10px; }
+      .zone-tabs { width: 100%; margin-bottom: 10px; }
+      .zone-tab { flex: 1; padding: 9px 11px; font-size: 12px; }
+      .zone-caption { display: none; }
+      .studio { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+      .stage-column { order: 0; }
+      .stage-toolbar { padding: 0 2px; }
+      .stage-title h2 { font-size: 14px; }
+      .stage { min-height: 510px; border-radius: 20px; }
+      .stage:before { width: 280px; height: 280px; top: 38px; }
+      .stage:after { bottom: 22px; }
+      .doll { width: min(90%, 335px); max-height: 480px; }
+      .stage-hint { top: 11px; font-size: 9px; }
+      .wardrobe { order: 1; }
+      .panel-head { padding: 15px 15px 10px; }
+      .panel-head h2 { font-size: 14px; }
+      .category-scroll { overflow: visible; }
+      .category-nav { display: flex; overflow-x: auto; padding: 2px 12px 12px; scrollbar-width: none; }
+      .category-nav::-webkit-scrollbar { display: none; }
+      .category-btn { flex: 0 0 67px; min-height: 58px; }
+      .item-grid { grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0 11px 13px; gap: 7px; }
+      .item-card { min-height: 79px; padding: 6px 3px; border-radius: 11px; }
+      .item-art { width: 39px; height: 37px; font-size: 20px; }
+      .item-name { font-size: 9px; }
+      .makeup-swatch { width: 27px; height: 27px; }
+      .rightbar { order: 2; display: grid; grid-template-columns: 1fr 1fr; }
+      .profile-card { grid-column: 1/-1; padding: 14px; }
+      .profile-stats { margin-top: 11px; }
+      .look-card, .progress-card { padding: 14px; }
+      .contest-panel { padding: 15px; min-height: 520px; }
+      .contest-head { flex-direction: column; }
+      .contest-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 390px) {
+      .stage { min-height: 465px; }
+      .doll { max-height: 435px; }
+      .item-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .top-actions .button { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✿</div>
+        <div><h1>제니의 뷰티 메이커</h1><p>JENNY'S FASHION & BEAUTY STUDIO</p></div>
+      </div>
+      <div class="top-center">오늘의 무드를 입혀봐요, 나만의 스타일로 ✨</div>
+      <div class="top-actions">
+        <button class="button" id="random-button" type="button">✦ 랜덤 코디</button>
+        <button class="button primary" id="submit-open" type="button">🏆 콘테스트</button>
+      </div>
+    </header>
+
+    <nav class="zone-tabs" aria-label="게임 공간">
+      <button class="zone-tab active" data-zone="outfit" type="button">👗 코디존</button>
+      <button class="zone-tab" data-zone="makeup" type="button">💄 메이크업존</button>
+      <button class="zone-tab" data-zone="contest" type="button">🏆 콘테스트</button>
+      <span class="zone-caption" id="zone-caption">오늘의 룩을 완성해 보세요</span>
+    </nav>
+
+    <section class="studio" id="studio">
+      <aside class="panel wardrobe" id="wardrobe">
+        <div class="panel-head">
+          <div class="panel-head-row"><h2 id="wardrobe-title">오늘의 옷장</h2><span class="count-pill" id="item-count">아이템 0개</span></div>
+          <p id="wardrobe-subtitle">마음에 드는 아이템을 눌러 입히거나 제니에게 끌어다 놓아요.</p>
+        </div>
+        <div class="category-scroll">
+          <nav class="category-nav" id="category-nav" aria-label="아이템 종류"></nav>
+          <div class="item-grid" id="item-grid"></div>
+        </div>
+        <div class="collection-footer"><strong>2026 트렌드 에디션</strong> · 데일리룩부터 파티룩까지 취향대로 매치해요.</div>
+      </aside>
+
+      <section class="stage-column" id="stage-column">
+        <div class="stage-toolbar">
+          <div class="stage-title"><span class="live-dot"></span><h2>Jenny's Dressing Room</h2></div>
+          <div class="stage-toolbar-actions">
+            <button class="button small" id="reset-button" type="button">↺ 처음으로</button>
+            <button class="button small soft" id="save-button" type="button">♡ 룩 저장</button>
+          </div>
+        </div>
+        <div class="stage" id="stage" aria-label="옷을 입힐 캐릭터 영역">
+          <span class="stage-hint">아이템을 클릭하거나 여기로 드래그해 주세요</span>
+          <span class="stage-deco one" aria-hidden="true">✦</span><span class="stage-deco two" aria-hidden="true">♡</span><span class="stage-deco three" aria-hidden="true">✧</span>
+          <svg class="doll" id="doll" viewBox="0 0 360 660" role="img" aria-label="옷과 메이크업을 꾸밀 수 있는 인형 캐릭터"></svg>
+        </div>
+      </section>
+
+      <aside class="rightbar" id="rightbar">
+        <section class="panel profile-card">
+          <div class="profile-top"><div class="profile-avatar">👸🏻</div><div><h2>제니</h2><p>오늘의 스타일 아이콘</p></div></div>
+          <div class="profile-stats">
+            <div class="stat"><strong id="styled-count">0</strong><span>꾸민 아이템</span></div>
+            <div class="stat"><strong id="contest-count">0</strong><span>출품작</span></div>
+            <div class="stat"><strong id="total-votes">0</strong><span>받은 하트</span></div>
+          </div>
+        </section>
+        <section class="panel look-card">
+          <div class="card-heading"><h3>오늘의 코디</h3><span>MY LOOK</span></div>
+          <input class="look-name-input" id="look-name" maxlength="24" value="설레는 봄날" aria-label="코디 이름">
+          <div class="look-summary">
+            <div class="summary-row"><span>헤어</span><strong id="summary-hair">내추럴 롱 웨이브</strong></div>
+            <div class="summary-row"><span>상의</span><strong id="summary-top">선택 안 함</strong></div>
+            <div class="summary-row"><span>하의</span><strong id="summary-bottom">선택 안 함</strong></div>
+            <div class="summary-row"><span>신발</span><strong id="summary-shoes">선택 안 함</strong></div>
+          </div>
+        </section>
+        <section class="panel progress-card">
+          <div class="card-heading"><h3>스타일 완성도</h3><span>STYLE</span></div>
+          <div class="progress-row"><span>나만의 룩 만들기</span><strong id="progress-label">0%</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="panel contest-panel" id="contest-panel" aria-live="polite">
+      <div class="contest-head">
+        <div><h2>제니의 스타일 콘테스트 🏆</h2><p>내 브라우저에 저장된 룩을 구경하고 하트를 보내 보세요. 완성한 룩은 콘테스트에 출품할 수 있어요.</p></div>
+        <button class="button primary" id="contest-submit" type="button">＋ 내 룩 출품하기</button>
+      </div>
+      <div class="contest-grid" id="contest-grid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <form class="modal" id="submit-form">
+      <div class="modal-top"><div><h2 id="modal-title">내 룩을 출품할까요? ✨</h2><p>완성한 코디를 콘테스트에 자랑해 보세요.</p></div><button class="close-modal" id="modal-close" type="button" aria-label="닫기">×</button></div>
+      <label class="form-label" for="contest-nickname">닉네임</label>
+      <input class="look-name-input" id="contest-nickname" maxlength="16" required value="뷰티 메이커">
+      <label class="form-label" for="contest-title">룩 이름</label>
+      <input class="look-name-input" id="contest-title" maxlength="24" required value="설레는 봄날">
+      <button class="button primary" type="submit">♡ 콘테스트에 출품하기</button>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const makeItems = (names, colors, emojis, group) => names.map((name, index) => ({
+        id: `${group}-${index}`,
+        name,
+        color: colors[index % colors.length],
+        emoji: emojis[index % emojis.length],
+        group
+      }));
+
+      const catalog = {
+        outerwear: makeItems(
+          ["크롭 레더 재킷", "오버핏 블레이저", "트위드 자켓", "숏 패딩", "레더 트렌치", "볼레로 가디건", "바시티 점퍼", "하프 코트", "셔링 바람막이", "퍼 자켓", "데님 트러커", "노카라 자켓", "퀼팅 점퍼", "후드 집업", "롱 트렌치 코트"],
+          ["#3e353c","#b8a4a6","#f4d9e3","#dad8e8","#9b716b","#eac9d6","#9eb7c8","#c7a88e","#b4cad0","#e5d4c8","#8c9cac","#e8e1d8","#b8a8c8","#ddd2e5","#cfbba9"], ["🧥","🧥","🧥","🧥","🧥"], "outerwear"
+        ),
+        tops: makeItems(
+          ["새틴 레이어드 나시","스퀘어넥 골지 나시","레이스 슬리브리스","홀터넥 크롭 나시","베이직 핏 나시","레터링 크롭 티","슬림 라운드 티","베이비 티셔츠","오버핏 프린팅 티","보트넥 긴팔 티","오프숄더 니트","케이블 크롭 니트","카라 집업 니트","루즈핏 브이넥 니트","스트라이프 니트 탑","리본 블라우스","셔링 오프숄더 탑","레이스 퍼프 블라우스","랩 디자인 탑","크롭 후드 스웻셔츠"],
+          ["#efb4c8","#f4e6db","#d6b2c5","#9d7588","#f1ddd4","#e8a1b9","#efddd3","#e8c8d6","#d6d8e9","#f0e8df","#c49aad","#c9b6a9","#dec6ce","#c7b8d3","#acaec7","#efd5dc","#e9c0cf","#dbc4d9","#c0afbd","#b9aecf"], ["👚","👕","🎀","🌷","✨"], "tops"
+        ),
+        bottoms: makeItems(
+          ["플리츠 미니 스커트","로우라이즈 데님 스커트","체크 테니스 스커트","A라인 코튼 미니스커트","레이스 캉캉 스커트","핀턱 숏팬츠","데님 버뮤다 쇼츠","리본 코튼 쇼츠","테일러드 숏팬츠","카고 미니 팬츠","새틴 롱 스커트","플라워 맥시 스커트","머메이드 스커트","데님 롱 스커트","플리츠 맥시 스커트","와이드 슬랙스","스트레이트 데님","카고 와이드 팬츠","부츠컷 슬랙스","니트 와이드 팬츠"],
+          ["#f2d6e2","#9faab9","#c6b7c6","#e6d4ba","#ddc4d0","#c7bac1","#8f9caf","#e9c3d2","#c5b5a8","#a4a9a9","#d4afc0","#e4cfcb","#b88ea2","#a9b0bd","#d0c5d7","#b5aab4","#8997a8","#9ca6a8","#b8a7a0","#c4b5c4"], ["👗","🩳","👖","🌸","🪡"], "bottoms"
+        ),
+        shoes: makeItems(
+          ["메리제인 플랫","스퀘어토 펌프스","스웨이드 미들부츠","슬림 레더 부츠","웨스턴 롱부츠","니하이 롱부츠","레트로 러너 스니커즈","메리제인 스니커즈","진주 리본 뮬","글리터 스트랩 힐"],
+          ["#443a42","#b98f9a","#a77d72","#3e353d","#8b695f","#41363d","#b8bcc3","#ead4df","#d9b8be","#d9bfd8"], ["👠","👢","👢","👟","✨"], "shoes"
+        ),
+        hair: makeItems(
+          ["시크 픽시 숏컷","레이어드 보브컷","태슬 단발","허쉬컷 미디엄","빌드펌 미디엄","중단발 C컬","레이어드 롱컷","내추럴 롱 웨이브","히피펌 롱헤어","글램 S컬 롱헤어","긴 생머리","사이드뱅 롱헤어","하이 포니테일","로우 번 헤어","하프업 리본 웨이브"],
+          ["#493641","#3b3036","#60444a","#553d43","#745351","#49383e","#3b3036","#503a40","#73504c","#473038","#352b30","#543b42","#3d2c32","#49343a","#684a52"], ["💇🏻‍♀️","💇🏻‍♀️","💇🏻‍♀️"], "hair"
+        ),
+        accessories: makeItems(
+          ["진주 드롭 귀걸이","실버 링 귀걸이","하트 스터드 귀걸이","리본 헤어핀","진주 헤어핀","플라워 실핀","새틴 머리띠","벨벳 리본 머리띠","볼캡","니트 비니","진주 팔찌","체인 팔찌","미니 실버 반지","하트 반지","진주 발찌","화이트 니삭스","레이스 니삭스","시어 살색 스타킹","시크 블랙 스타킹","리본 초커"],
+          ["#ead9d0","#d4d6dc","#f0c7d5","#efb4c8","#e8d5b6","#d3b9d9","#e8c4d4","#aa8796","#c5d0db","#baaac7","#e8d9cc","#c8c9d1","#d3d5dc","#e6b2c0","#dfc8c8","#f4eee8","#f3e0e7","#e8c8b7","#453e48","#dfbacb"], ["💎","💍","🎀","✨","🧦"], "accessories"
+        ),
+        skin: makeItems(["쿨 포슬린","로지 아이보리","웜 바닐라","내추럴 베이지","허니 브라운","골든 탄"],
+          ["#f9e2d7","#f6d8ca","#efc8ad","#dfb493","#c68f6e","#a97254"], ["🫧"], "skin"),
+        shadow: makeItems(["로즈 밀크티","피치 코랄","라벤더 모브","살구 베이지","뮤트 브라운","핑크 글리터","샴페인 펄","플럼 핑크"],
+          ["#ce91a6","#e9a391","#a98dbb","#d5aa8a","#96776b","#e9aac9","#e9d5b2","#ba8299"], ["✨"], "shadow"),
+        lens: makeItems(["소프트 브라운","올리브 헤이즐","애쉬 그레이","로즈 브라운","허니 베이지","딥 초코"],
+          ["#9c6844","#8a8258","#85868b","#a76d7c","#b08a61","#594137"], ["👁️"], "lens"),
+        lip: makeItems(["글로시 로즈","피치 누드","베리 시럽","코랄 블러","말린 장미","체리 레드","모브 핑크"],
+          ["#d66c83","#d79282","#b64b69","#eb897d","#b76e7c","#c9495b","#bc8096"], ["💋"], "lip"),
+        blush: makeItems(["맑은 피치","로즈 핑크","라벤더 핑크","살구 코랄","소프트 모브"],
+          ["#ed9d91","#e88caa","#c597c2","#efa77e","#ca8ba1"], ["🌸"], "blush"),
+        liner: makeItems(["데일리 점막","꼬리 살짝 빼기","캣아이 라이너","소프트 스머지","브라운 언더라인"],
+          ["#44323c","#513740","#342630","#6d4d56","#785451"], ["〰️"], "liner"),
+        lashes: makeItems(["내추럴 롱래시","속눈썹 컬링","또렷한 볼륨","인형 속눈썹"],
+          ["#4b343b","#543c43","#392c32","#63424b"], ["👁️"], "lashes")
+      };
+
+      const categories = {
+        outfit: [
+          ["outerwear","아우터","🧥"],["tops","상의","👚"],["bottoms","하의","👗"],["shoes","신발","👠"],["hair","헤어","💇🏻‍♀️"],["accessories","악세사리","💍"]
+        ],
+        makeup: [
+          ["skin","피부톤","🫧"],["shadow","아이섀도우","🎨"],["lens","컬러렌즈","👁️"],["lip","립 메이크업","💋"],["blush","블러셔","🌸"],["liner","아이라이너","✍️"],["lashes","속눈썹","✨"]
+        ]
+      };
+
+      const state = {
+        zone: "outfit",
+        category: "outerwear",
+        selected: { outerwear: null, tops: null, bottoms: null, shoes: null, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null },
+        contest: readStore("jenny-contest", []),
+        votes: readStore("jenny-votes", []),
+        hairColor: null
+      };
+
+      const byId = (id) => document.getElementById(id);
+      const itemById = (category, index) => catalog[category]?.[index] || null;
+      const safeText = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+      function readStore(key, fallback) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          return parsed ?? fallback;
+        } catch (error) {
+          console.warn(`저장된 ${key} 데이터를 읽지 못했습니다.`, error);
+          return fallback;
+        }
+      }
+      function writeStore(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (error) {
+          console.error(`브라우저에 ${key} 데이터를 저장하지 못했습니다.`, error);
+          toast("브라우저 저장 공간을 확인해 주세요.");
+          return false;
+        }
+      }
+      const current = (category) => {
+        const picked = state.selected[category];
+        if (Array.isArray(picked)) return picked.map((index) => itemById(category, index)).filter(Boolean);
+        return picked === null || picked === undefined ? null : itemById(category, picked);
+      };
+      const named = (category) => current(category)?.name || "선택 안 함";
+
+      function setZone(zone) {
+        if (zone === "contest") {
+          byId("studio").style.display = "none";
+          byId("contest-panel").classList.add("active");
+          renderContest();
+        } else {
+          byId("studio").style.display = "";
+          byId("contest-panel").classList.remove("active");
+          state.zone = zone;
+          state.category = categories[zone][0][0];
+          byId("zone-caption").textContent = zone === "outfit" ? "오늘의 룩을 완성해 보세요" : "메이크업으로 분위기를 바꿔봐요";
+          byId("wardrobe-title").textContent = zone === "outfit" ? "오늘의 옷장" : "뷰티 메이크업";
+          byId("wardrobe-subtitle").textContent = zone === "outfit" ? "마음에 드는 아이템을 눌러 입히거나 제니에게 끌어다 놓아요." : "원하는 뷰티 아이템을 골라 제니의 메이크업을 완성해요.";
+          renderCategories();
+          renderItems();
+        }
+        document.querySelectorAll(".zone-tab").forEach((button) => button.classList.toggle("active", button.dataset.zone === zone));
+      }
+
+      function renderCategories() {
+        byId("category-nav").innerHTML = categories[state.zone].map(([id,label,icon]) =>
+          `<button class="category-btn ${state.category === id ? "active" : ""}" type="button" data-category="${id}"><span aria-hidden="true">${icon}</span><span>${label}</span></button>`
+        ).join("");
+        byId("category-nav").querySelectorAll("[data-category]").forEach((button) => button.addEventListener("click", () => {
+          state.category = button.dataset.category;
+          renderCategories();
+          renderItems();
+        }));
+      }
+
+      function renderItems() {
+        const items = catalog[state.category] || [];
+        const picked = state.selected[state.category];
+        byId("item-count").textContent = `아이템 ${items.length}개`;
+        byId("item-grid").innerHTML = items.map((item,index) => {
+          const selected = Array.isArray(picked) ? picked.includes(index) : picked === index;
+          const makeup = ["skin","shadow","lens","lip","blush","liner","lashes"].includes(state.category);
+          return `<button type="button" class="item-card ${selected ? "selected" : ""}" draggable="true" data-index="${index}" data-category="${state.category}" aria-label="${safeText(item.name)} 선택">
+            <span class="item-art" style="--swatch:${item.color}" aria-hidden="true">${makeup ? `<span class="makeup-swatch" style="--swatch:${item.color}"></span>` : item.emoji}</span>
+            <span class="item-name">${safeText(item.name)}</span>
+            ${state.category === "accessories" ? `<span class="sub-label">${accessoryType(index)}</span>` : ""}
+          </button>`;
+        }).join("");
+        byId("item-grid").querySelectorAll(".item-card").forEach((button) => {
+          button.addEventListener("click", () => applyItem(button.dataset.category, Number(button.dataset.index)));
+          button.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/plain", JSON.stringify({ category: button.dataset.category, index: Number(button.dataset.index) }));
+            event.dataTransfer.effectAllowed = "copy";
+          });
+        });
+      }
+
+      function accessoryType(index) {
+        if (index < 3) return "귀걸이";
+        if (index < 6) return "헤어핀";
+        if (index < 8) return "머리띠";
+        if (index < 10) return "모자";
+        if (index < 12) return "팔찌";
+        if (index < 14) return "반지";
+        if (index === 14) return "발찌";
+        if (index < 17) return "니삭스";
+        if (index < 19) return "스타킹";
+        return "초커";
+      }
+
+      function applyItem(category, index) {
+        if (category === "accessories") {
+          const selected = state.selected.accessories;
+          state.selected.accessories = selected.includes(index) ? selected.filter((value) => value !== index) : [...selected, index];
+        } else if (category === "hair") {
+          state.selected.hair = index;
+          state.hairColor = catalog.hair[index].color;
+        } else {
+          state.selected[category] = state.selected[category] === index ? null : index;
+        }
+        renderItems();
+        renderDoll();
+        updateSummary();
+      }
+
+      function hairLength(index) {
+        return [268,285,304,352,378,382,448,485,510,492,530,520,390,330,490][index] || 400;
+      }
+      function renderDoll() {
+        const hairIndex = state.selected.hair ?? 7;
+        const hairColor = state.hairColor || catalog.hair[hairIndex].color;
+        const hairEnd = hairLength(hairIndex);
+        const skin = itemById("skin", state.selected.skin)?.color || "#f6d8ca";
+        const top = current("tops");
+        const bottom = current("bottoms");
+        const coat = current("outerwear");
+        const shoes = current("shoes");
+        const accessories = current("accessories") || [];
+        const shadow = current("shadow");
+        const lens = current("lens");
+        const lip = current("lip");
+        const blush = current("blush");
+        const liner = current("liner");
+        const lashes = current("lashes");
+        const accessory = (index) => accessories.some((item) => item.id === `accessories-${index}`);
+        const shortStyle = hairIndex <= 2;
+        const pony = hairIndex === 12;
+        const bun = hairIndex === 13;
+        const sideHair = `<path d="M111 159 Q100 116 132 91 Q164 65 204 82 Q246 90 250 140 Q248 203 232 ${Math.max(215,hairEnd-18)} Q218 ${hairEnd+4} 195 ${hairEnd-4} L196 180 L133 190 L130 ${Math.max(190,hairEnd-22)} Q105 205 111 159Z" fill="${hairColor}"/>`;
+        const rearHair = shortStyle
+          ? `<path d="M119 158 Q103 105 139 86 Q177 65 216 92 Q246 115 237 170 L226 211 Q215 220 201 205 L196 168 L135 176 L126 207 Q111 193 119 158Z" fill="${hairColor}"/>`
+          : pony
+            ? `<path d="M220 119 Q270 128 266 183 Q264 232 230 246 Q246 195 218 167Z" fill="${hairColor}"/>${sideHair}`
+            : bun
+              ? `<circle cx="220" cy="85" r="30" fill="${hairColor}"/>${sideHair}`
+              : sideHair;
+        const bangs = `<path d="M115 144 Q110 97 153 83 Q197 66 226 102 Q233 112 233 133 Q214 111 193 120 Q166 132 143 116 Q137 139 115 144Z" fill="${hairColor}"/>`;
+        const bottomShape = bottom ? bottomShapeFor(bottom) : "";
+        const topShape = top ? topShapeFor(top) : "";
+        const coatShape = coat ? coatShapeFor(coat) : "";
+        const shoeColor = shoes?.color || "#45353f";
+        const faceMakeup = `
+          ${blush ? `<ellipse cx="143" cy="193" rx="17" ry="8" fill="${blush.color}" opacity=".38"/><ellipse cx="216" cy="193" rx="17" ry="8" fill="${blush.color}" opacity=".38"/>` : ""}
+          ${shadow ? `<path d="M137 163 Q153 151 170 163 L168 170 Q152 165 139 171Z M190 163 Q207 151 223 163 L221 171 Q206 165 192 170Z" fill="${shadow.color}" opacity=".78"/>` : ""}
+          <ellipse cx="155" cy="178" rx="7" ry="10" fill="#fff"/><ellipse cx="204" cy="178" rx="7" ry="10" fill="#fff"/>
+          <ellipse cx="155" cy="179" rx="3.7" ry="6.4" fill="${lens?.color || "#75503f"}"/><ellipse cx="204" cy="179" rx="3.7" ry="6.4" fill="${lens?.color || "#75503f"}"/>
+          <circle cx="156" cy="177" r="1.4" fill="#fff"/><circle cx="205" cy="177" r="1.4" fill="#fff"/>
+          ${liner ? `<path d="M144 174 Q155 169 166 174 M193 174 Q204 169 216 173" fill="none" stroke="${liner.color}" stroke-width="2.2" stroke-linecap="round"/><path d="M164 174 l5 -3 M214 173 l5 -4" fill="none" stroke="${liner.color}" stroke-width="2" stroke-linecap="round"/>` : ""}
+          ${lashes ? `<path d="M146 169 l-3 -5 M151 167 l-1 -5 M158 167 l1 -5 M199 167 l-1 -5 M206 167 l1 -5 M211 169 l3 -5" stroke="#49343c" stroke-width="1.7" stroke-linecap="round"/>` : ""}
+          <path d="M147 160 Q156 156 164 160 M195 160 Q204 156 212 160" fill="none" stroke="#76535a" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M180 180 Q177 189 181 190" fill="none" stroke="#d49f8f" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M169 202 Q180 212 192 202 Q183 218 172 207Z" fill="${lip?.color || "#cf7183"}"/>
+          ${lip ? `<path d="M172 203 Q180 200 189 203" fill="none" stroke="#f7c0c7" stroke-width="1.8" stroke-linecap="round"/>` : ""}`;
+
+        const accessorySvg = [
+          accessory(0) ? `<g fill="#fff5f4" stroke="#d9bdab" stroke-width="2"><circle cx="119" cy="185" r="5"/><path d="M119 190v11"/><circle cx="241" cy="185" r="5"/><path d="M241 190v11"/></g>` : "",
+          accessory(1) ? `<g fill="none" stroke="#b5b6be" stroke-width="3"><circle cx="119" cy="184" r="8"/><circle cx="241" cy="184" r="8"/></g>` : "",
+          accessory(2) ? `<g fill="#f4b6ca"><path d="M117 181l4 4-4 4-4-4z M243 181l4 4-4 4-4-4z"/></g>` : "",
+          accessory(3) ? `<path d="M216 117q-10-13 0-18 9 5 0 18l10 5-10 5q-8-6 0-10Z" fill="#ee86ae"/>` : "",
+          accessory(4) ? `<g fill="#f6e3bd"><circle cx="218" cy="114" r="5"/><circle cx="228" cy="113" r="4"/></g>` : "",
+          accessory(5) ? `<g fill="#e8abd2"><circle cx="218" cy="119" r="5"/><circle cx="225" cy="119" r="4"/><circle cx="221" cy="113" r="4"/></g>` : "",
+          accessory(6) ? `<path d="M119 138 Q180 81 241 138" fill="none" stroke="#e9afc3" stroke-width="9" stroke-linecap="round"/>` : "",
+          accessory(7) ? `<path d="M117 141 Q180 84 243 141" fill="none" stroke="#987181" stroke-width="11" stroke-linecap="round"/>` : "",
+          accessory(8) ? `<path d="M115 119 Q180 88 246 116 L239 130 Q180 114 121 133Z" fill="#bac5d1"/><path d="M180 94v23" stroke="#dce2e8" stroke-width="2"/>` : "",
+          accessory(9) ? `<path d="M129 115 Q180 73 231 115 L225 101 Q180 58 135 101Z" fill="#baabc9"/>` : "",
+          accessory(10) || accessory(11) ? `<path d="M129 366 Q137 373 141 367 M219 367 Q224 373 231 366" fill="none" stroke="${accessory(10) ? "#e7cba9" : "#b9b8c4"}" stroke-width="4" stroke-linecap="round"/>` : "",
+          accessory(12) || accessory(13) ? `<g fill="none" stroke="${accessory(13) ? "#e6a6b7" : "#c1c2cb"}" stroke-width="2"><circle cx="169" cy="385" r="5"/><circle cx="190" cy="385" r="5"/></g>` : "",
+          accessory(14) ? `<path d="M151 570h58" stroke="#e4c3c5" stroke-width="3" stroke-dasharray="4 4"/>` : "",
+          accessory(15) || accessory(16) ? `<path d="M147 536 L150 584 M213 536 L210 584" stroke="${accessory(16) ? "#f3dce8" : "#f2eee8"}" stroke-width="8" stroke-linecap="round"/>` : "",
+          accessory(17) || accessory(18) ? `<path d="M149 420 L154 550 M211 420 L206 550" stroke="${accessory(18) ? "#38333c" : "#e8c9b8"}" stroke-width="13" opacity=".43"/>` : "",
+          accessory(19) ? `<path d="M151 250 Q180 266 210 250" fill="none" stroke="#ddaabe" stroke-width="4"/><circle cx="180" cy="263" r="4" fill="#f4d3df"/>` : ""
+        ].join("");
+
+        byId("doll").innerHTML = `
+          <defs>
+            <linearGradient id="skinGradient" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${skin}"/><stop offset="1" stop-color="${skin}"/></linearGradient>
+            <linearGradient id="dressGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#392b37" stop-opacity=".07"/></linearGradient>
+          </defs>
+          <ellipse cx="180" cy="634" rx="104" ry="11" fill="#b7839d" opacity=".12"/>
+          ${rearHair}
+          <path d="M159 239 L159 273 L200 273 L200 237Z" fill="url(#skinGradient)"/>
+          <path d="M148 270 Q127 275 123 308 L108 374 Q105 390 116 395 Q127 397 133 381 L156 319Z" fill="url(#skinGradient)"/>
+          <path d="M211 270 Q232 275 237 308 L252 374 Q255 390 244 395 Q233 397 227 381 L204 319Z" fill="url(#skinGradient)"/>
+          <path d="M146 268 Q180 254 214 268 L222 404 Q180 420 138 404Z" fill="url(#skinGradient)"/>
+          <path d="M147 399 Q163 402 178 402 L171 591 Q169 615 157 615 Q146 613 148 591 L139 429Z" fill="url(#skinGradient)"/>
+          <path d="M182 402 Q199 401 213 398 L221 429 L212 591 Q214 613 202 615 Q190 615 189 591Z" fill="url(#skinGradient)"/>
+          ${bottomShape}
+          ${topShape}
+          ${coatShape}
+          <path d="M143 609 Q153 601 169 611 L169 622 Q168 631 151 631 L132 628 Q130 621 143 609Z" fill="${shoeColor}"/>
+          <path d="M190 611 Q204 601 219 609 L229 628 Q224 633 207 631 L190 628Z" fill="${shoeColor}"/>
+          <path d="M137 627 Q151 632 169 627 M194 627 Q210 633 227 627" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>
+          <ellipse cx="180" cy="153" rx="65" ry="81" fill="url(#skinGradient)"/>
+          <ellipse cx="116" cy="164" rx="9" ry="15" fill="url(#skinGradient)"/><ellipse cx="244" cy="164" rx="9" ry="15" fill="url(#skinGradient)"/>
+          ${faceMakeup}
+          ${accessorySvg}
+          ${bangs}
+          ${pony ? `<path d="M133 127 Q159 105 177 127 Q173 146 140 144Z" fill="${hairColor}"/>` : ""}
+          <path d="M135 219 Q180 232 225 219" fill="none" stroke="#d98e9e" stroke-width="1.2" opacity=".35"/>
+        `;
+      }
+
+      function topShapeFor(item) {
+        const index = Number(item.id.split("-")[1]);
+        const style = index < 5 ? "tank" : index < 10 ? "tee" : index < 15 ? "knit" : "fancy";
+        const sleeve = style === "tank"
+          ? `<path d="M150 272 L157 259 L167 260 L171 280 L189 280 L193 260 L204 259 L211 272Z" fill="${item.color}"/>`
+          : `<path d="M145 271 Q137 275 132 292 L145 305 L153 288 M215 271 Q223 275 228 292 L215 305 L207 288Z" fill="${item.color}"/>`;
+        return `<g><path d="M151 271 Q180 280 209 271 L220 399 Q180 410 140 399Z" fill="${item.color}"/>${sleeve}<path d="M151 277 Q180 284 208 277" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>${style === "fancy" ? `<path d="M176 284 Q164 275 163 285 Q163 293 180 301 Q197 293 197 285 Q196 275 184 284 L180 289Z" fill="#fff" opacity=".78"/>` : ""}<path d="M140 399 Q180 409 220 399" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
+      }
+
+      function bottomShapeFor(item) {
+        const index = Number(item.id.split("-")[1]);
+        const color = item.color;
+        if (index < 5) return `<path d="M139 397 Q180 408 221 397 L234 494 Q180 507 126 494Z" fill="${color}"/><path d="M139 405L151 496 M160 408L167 500 M181 408V502 M201 406L196 500 M219 402L210 496" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+        if (index < 10) return `<path d="M139 397 Q180 408 221 397 L224 446 Q180 457 136 446Z" fill="${color}"/><path d="M139 444Q180 455 224 444" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>`;
+        if (index < 15) return `<path d="M139 397 Q180 408 221 397 L248 576 Q180 591 112 576Z" fill="${color}"/><path d="M141 408 Q180 417 219 408 M157 418 Q164 500 154 575 M202 418 Q196 500 207 575" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;
+        return `<path d="M139 396 Q180 408 221 396 L218 479 L214 578 Q201 584 188 578 L179 471 L170 578 Q155 585 143 578 L142 478Z" fill="${color}"/><path d="M141 407 Q180 419 220 407 M179 412L179 474" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>`;
+      }
+
+      function coatShapeFor(item) {
+        const shade = item.color;
+        return `<g><path d="M145 270 L131 279 L120 350 L142 357 L151 309 L154 402 L178 406 L179 283Z" fill="${shade}" opacity=".94"/><path d="M215 270 L229 279 L240 350 L218 357 L209 309 L206 402 L182 406 L181 283Z" fill="${shade}" opacity=".94"/><path d="M145 270 Q180 282 215 270 L207 311 L181 290 L153 313Z" fill="${shade}"/><path d="M132 292L145 300 M228 292L215 300 M148 374L176 381 M184 381L212 374" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><path d="M180 285L180 404" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></g>`;
+      }
+
+      function updateSummary() {
+        byId("summary-hair").textContent = named("hair");
+        byId("summary-top").textContent = named("tops");
+        byId("summary-bottom").textContent = named("bottoms");
+        byId("summary-shoes").textContent = named("shoes");
+        const keys = ["outerwear","tops","bottoms","shoes","hair"];
+        const filled = keys.filter((key) => state.selected[key] !== null && state.selected[key] !== undefined).length + (state.selected.accessories.length ? 1 : 0) + ["skin","shadow","lens","lip","blush","liner","lashes"].filter((key) => state.selected[key] !== null).length;
+        const total = 13;
+        const percent = Math.round((filled / total) * 100);
+        byId("progress-label").textContent = `${percent}%`;
+        byId("progress-fill").style.width = `${percent}%`;
+        byId("styled-count").textContent = String(keys.filter((key) => state.selected[key] !== null && state.selected[key] !== undefined).length + state.selected.accessories.length + ["skin","shadow","lens","lip","blush","liner","lashes"].filter((key) => state.selected[key] !== null).length);
+        byId("contest-count").textContent = String(state.contest.length);
+        byId("total-votes").textContent = String(state.contest.reduce((sum, entry) => sum + (entry.votes || 0), 0));
+      }
+
+      function toast(message) {
+        const target = byId("toast");
+        target.textContent = message;
+        target.classList.add("show");
+        clearTimeout(toast.timeout);
+        toast.timeout = setTimeout(() => target.classList.remove("show"), 2500);
+      }
+
+      function randomLook() {
+        for (const category of ["outerwear","tops","bottoms","shoes","hair"]) {
+          state.selected[category] = Math.floor(Math.random() * catalog[category].length);
+        }
+        state.hairColor = catalog.hair[state.selected.hair].color;
+        state.selected.accessories = Array.from({length: 2}, () => Math.floor(Math.random() * catalog.accessories.length)).filter((value, index, all) => all.indexOf(value) === index);
+        for (const category of ["skin","shadow","lens","lip","blush","liner","lashes"]) {
+          state.selected[category] = Math.floor(Math.random() * catalog[category].length);
+        }
+        renderItems();
+        renderDoll();
+        updateSummary();
+        toast("새로운 랜덤 룩을 완성했어요! ✨");
+      }
+
+      function resetLook() {
+        state.selected = { outerwear: null, tops: null, bottoms: null, shoes: null, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null };
+        state.hairColor = null;
+        byId("look-name").value = "설레는 봄날";
+        renderItems();
+        renderDoll();
+        updateSummary();
+        toast("제니가 처음 모습으로 돌아왔어요.");
+      }
+
+      function lookSnapshot(title, nickname) {
+        return {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2,8)}`,
+          title: title.trim(),
+          nickname: nickname.trim(),
+          outfit: ["outerwear","tops","bottoms","shoes","hair"].map((category) => current(category)?.name || null),
+          makeup: ["skin","shadow","lens","lip","blush","liner","lashes"].map((category) => current(category)?.name || null),
+          votes: 0,
+          createdAt: new Date().toISOString(),
+          preview: [current("hair")?.emoji, current("tops")?.emoji, current("bottoms")?.emoji, current("shoes")?.emoji].filter(Boolean).slice(0,4)
+        };
+      }
+
+      function renderContest() {
+        byId("contest-grid").innerHTML = state.contest.length ? [...state.contest].sort((a,b) => (b.votes || 0) - (a.votes || 0)).map((entry) => {
+          const voted = state.votes.includes(entry.id);
+          const outfit = entry.outfit?.filter(Boolean).slice(0,2).join(" · ") || "나만의 뷰티 룩";
+          return `<article class="contest-entry"><div class="contest-avatar" aria-hidden="true">${safeText((entry.preview || ["✨","👗"]).join(" "))}</div><h3>${safeText(entry.title)}</h3><p>${safeText(entry.nickname)} · ${safeText(outfit)}</p><button type="button" class="vote-button" data-vote="${safeText(entry.id)}" ${voted ? "disabled" : ""}>${voted ? "♥ 투표 완료" : `♡ 하트 ${entry.votes || 0}`}</button></article>`;
+        }).join("") : `<div class="empty-contest">아직 출품작이 없어요.<br>나만의 스타일을 완성하고 첫 번째 룩을 올려보세요! ✨</div>`;
+        byId("contest-grid").querySelectorAll("[data-vote]").forEach((button) => button.addEventListener("click", () => {
+          const id = button.dataset.vote;
+          if (state.votes.includes(id)) return;
+          const entry = state.contest.find((value) => value.id === id);
+          if (!entry) return;
+          entry.votes = (entry.votes || 0) + 1;
+          state.votes.push(id);
+          if (writeStore("jenny-contest", state.contest) && writeStore("jenny-votes", state.votes)) {
+            renderContest();
+            updateSummary();
+            toast("하트를 보냈어요! ♥");
+          }
+        }));
+      }
+
+      function openSubmit() {
+        byId("contest-title").value = byId("look-name").value || "나만의 스타일";
+        byId("submit-modal").classList.add("open");
+        byId("contest-nickname").focus();
+      }
+
+      function submitLook(event) {
+        event.preventDefault();
+        const nickname = byId("contest-nickname").value.trim();
+        const title = byId("contest-title").value.trim();
+        if (!nickname || !title) return;
+        state.contest.unshift(lookSnapshot(title, nickname));
+        if (!writeStore("jenny-contest", state.contest)) {
+          state.contest.shift();
+          return;
+        }
+        byId("look-name").value = title;
+        byId("submit-modal").classList.remove("open");
+        updateSummary();
+        renderContest();
+        setZone("contest");
+        toast("콘테스트에 룩을 출품했어요! 🏆");
+      }
+
+      function saveLook() {
+        const saved = readStore("jenny-saved-looks", []);
+        saved.unshift({ ...lookSnapshot(byId("look-name").value || "나만의 스타일", "나"), selected: JSON.parse(JSON.stringify(state.selected)), hairColor: state.hairColor });
+        if (writeStore("jenny-saved-looks", saved)) toast("이 브라우저에 룩을 저장했어요. ♡");
+      }
+
+      document.querySelectorAll(".zone-tab").forEach((button) => button.addEventListener("click", () => setZone(button.dataset.zone)));
+      byId("random-button").addEventListener("click", randomLook);
+      byId("reset-button").addEventListener("click", resetLook);
+      byId("save-button").addEventListener("click", saveLook);
+      byId("submit-open").addEventListener("click", openSubmit);
+      byId("contest-submit").addEventListener("click", openSubmit);
+      byId("submit-form").addEventListener("submit", submitLook);
+      byId("modal-close").addEventListener("click", () => byId("submit-modal").classList.remove("open"));
+      byId("submit-modal").addEventListener("click", (event) => {
+        if (event.target === byId("submit-modal")) byId("submit-modal").classList.remove("open");
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") byId("submit-modal").classList.remove("open");
+      });
+      byId("stage").addEventListener("dragover", (event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        byId("stage").classList.add("drop-active");
+      });
+      byId("stage").addEventListener("dragleave", (event) => {
+        if (!byId("stage").contains(event.relatedTarget)) byId("stage").classList.remove("drop-active");
+      });
+      byId("stage").addEventListener("drop", (event) => {
+        event.preventDefault();
+        byId("stage").classList.remove("drop-active");
+        try {
+          const item = JSON.parse(event.dataTransfer.getData("text/plain"));
+          if (catalog[item.category]?.[item.index]) applyItem(item.category, item.index);
+        } catch (error) {
+          console.error("드래그한 아이템 정보를 읽지 못했습니다.", error);
+          toast("아이템을 다시 끌어다 놓아 주세요.");
+        }
+      });
+
+      renderCategories();
+      renderItems();
+      renderDoll();
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>
