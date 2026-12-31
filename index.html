@@ -82,8 +82,9 @@
     .stage.drop-active { outline: 3px dashed #e879a4; outline-offset: -12px; background-color: #fff0f7; }
     .stage-hint { position: absolute; z-index: 2; top: 16px; left: 50%; width: max-content; max-width: 90%; padding: 8px 12px; border: 1px solid #f8e5ed; border-radius: 99px; background: #ffffffd9; color: #9a8194; font-size: 10px; transform: translateX(-50%); }
     .doll { position: relative; z-index: 1; width: min(100%, 398px); height: auto; max-height: 615px; overflow: visible; filter: drop-shadow(0 10px 10px #6948600b); }
-    .doll .pose-arm { transform-box: view-box; transform-origin: center; animation: arm-idle 4.8s ease-in-out infinite; }
-    .doll .pose-arm.right { animation-name: arm-idle-right; animation-delay: -2.4s; }
+    .doll .pose-arm { transform-box: view-box; animation: arm-idle 4.8s ease-in-out infinite; }
+    .doll .pose-arm.left { transform-origin: 150px 270px; }
+    .doll .pose-arm.right { transform-origin: 212px 270px; animation-name: arm-idle-right; animation-delay: -2.4s; }
     .doll .skin-line { fill: none; stroke: #9c6e69; stroke-linecap: round; stroke-linejoin: round; opacity: .36; }
     .doll .joint-highlight { fill: none; stroke: #fff3ea; stroke-linecap: round; opacity: .75; }
     .doll .face-highlight { fill: none; stroke: #fff8f1; stroke-linecap: round; opacity: .7; }
@@ -260,7 +261,7 @@
           <div class="card-heading"><h3>오늘의 코디</h3><span>MY LOOK</span></div>
           <input class="look-name-input" id="look-name" maxlength="24" value="설레는 봄날" aria-label="코디 이름">
           <div class="look-summary">
-            <div class="summary-row"><span>헤어</span><strong id="summary-hair">내추럴 롱 웨이브</strong></div>
+            <div class="summary-row"><span>헤어</span><strong id="summary-hair">태슬 단발</strong></div>
             <div class="summary-row"><span>상의</span><strong id="summary-top">선택 안 함</strong></div>
             <div class="summary-row"><span>하의</span><strong id="summary-bottom">선택 안 함</strong></div>
             <div class="summary-row"><span>신발</span><strong id="summary-shoes">선택 안 함</strong></div>
@@ -358,7 +359,7 @@
       const state = {
         zone: "outfit",
         category: "outerwear",
-        selected: { outerwear: null, tops: 10, bottoms: 3, shoes: 0, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null },
+        selected: { outerwear: null, tops: 10, bottoms: 3, shoes: 0, hair: 2, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null },
         contest: readStore("jenny-contest", []),
         votes: readStore("jenny-votes", []),
         hairColor: null
@@ -510,7 +511,7 @@
         return [268,285,304,352,378,382,448,485,510,492,530,520,390,330,490][index] || 400;
       }
       function renderDoll() {
-        const hairIndex = state.selected.hair ?? 7;
+        const hairIndex = state.selected.hair ?? 2;
         const hairColor = state.hairColor || catalog.hair[hairIndex].color;
         const hairEnd = hairLength(hairIndex);
         const skin = itemById("skin", state.selected.skin)?.color || "#f6d8ca";
@@ -527,6 +528,7 @@
         const liner = current("liner");
         const lashes = current("lashes");
         const accessory = (index) => accessories.some((item) => item.id === `accessories-${index}`);
+        const accessoryColor = (index, fallback) => itemById("accessories", index)?.color || fallback;
         const shortStyle = hairIndex <= 2;
         const pony = hairIndex === 12;
         const bun = hairIndex === 13;
@@ -538,7 +540,27 @@
             : bun
               ? `<circle cx="220" cy="85" r="30" fill="${hairColor}"/>${sideHair}`
               : sideHair;
-        const bangs = `<path d="M115 144 Q110 97 153 83 Q197 66 226 102 Q233 112 233 133 Q214 111 193 120 Q166 132 143 116 Q137 139 115 144Z" fill="${hairColor}"/>`;
+        const fringePaths = [
+          "M115 144Q112 102 151 84Q194 68 224 102Q230 113 231 130Q210 110 194 114Q165 121 143 111Q135 132 115 144Z",
+          "M117 142Q116 101 153 83Q195 68 224 103Q229 115 230 132Q211 111 191 117Q167 124 146 115Q139 134 117 142Z",
+          "M115 145Q111 106 151 84Q193 67 224 103Q231 117 230 137Q207 117 187 121Q161 127 141 117Q132 139 115 145Z",
+          "M116 143Q111 102 152 83Q196 67 225 104Q232 117 231 134Q214 116 198 118Q176 121 158 111Q142 121 116 143Z",
+          "M116 143Q113 104 152 84Q197 69 225 105Q231 118 231 136Q209 115 188 121Q165 128 144 116Q135 136 116 143Z"
+        ];
+        const hairStrands = [
+          `<path d="M129 116q-10 18-3 36m13-53q-9 20-3 33m56-20q14 10 17 26m-10 47q8 11 4 25" />`,
+          `<path d="M129 124q-5 32 2 62m13-91q-4 17-2 28m52-23q13 13 13 29m-3 38q9 20 1 36" />`,
+          `<path d="M126 122q-7 29 1 59m16-89q-6 18-3 30m58-19q13 16 11 33m-8 35q8 18 2 31" />`,
+          `<path d="M129 120q-10 30-1 48t-1 30m20-75q-6 25 0 43m47-46q12 19 6 36t4 30" />`,
+          `<path d="M127 122q-8 22-1 43t-2 38m18-80q-6 21 1 42m49-41q11 17 5 35t6 30" />`,
+          `<path d="M129 121q-8 27 1 49t-2 35m15-78q-5 23 2 43m46-48q11 18 5 37t7 29" />`,
+          `<path d="M127 121q-7 27 0 47t-1 43m17-85q-6 22 1 46m48-49q12 17 5 39t7 30" />`,
+          `<path d="M129 120q-9 24 0 42t-2 48m15-84q-5 23 2 44m48-47q11 17 4 36t8 33" />`
+        ];
+        const hairDetail = hairStrands[hairIndex % hairStrands.length];
+        const hairInk = `<g fill="none" stroke="#fff1d7" stroke-width="2.1" stroke-linecap="round" opacity=".24">${hairDetail}</g>`;
+        const fringe = `<path d="${fringePaths[hairIndex % fringePaths.length]}" fill="${hairColor}"/>`;
+        const hairClip = hairIndex === 14 ? `<path d="M176 110Q190 94 211 111Q202 126 182 130Z" fill="${hairColor}" stroke="#d4aa72" stroke-width="1.5"/><path d="M191 111q4 7 11 10" fill="none" stroke="#fff2d6" stroke-width="2"/>` : "";
         const bottomShape = bottom ? bottomShapeFor(bottom) : "";
         const topShape = top ? topShapeFor(top) : "";
         const coatShape = coat ? coatShapeFor(coat) : "";
@@ -577,22 +599,26 @@
           <path d="M172 207q8 5 16 0" fill="none" stroke="#bd7d7e" stroke-width="1" opacity=".3"/>`;
 
         const accessorySvg = [
-          accessory(0) ? `<g fill="#fff5f4" stroke="#d9bdab" stroke-width="2"><circle cx="119" cy="185" r="5"/><path d="M119 190v11"/><circle cx="241" cy="185" r="5"/><path d="M241 190v11"/></g>` : "",
-          accessory(1) ? `<g fill="none" stroke="#b5b6be" stroke-width="3"><circle cx="119" cy="184" r="8"/><circle cx="241" cy="184" r="8"/></g>` : "",
-          accessory(2) ? `<g fill="#f4b6ca"><path d="M117 181l4 4-4 4-4-4z M243 181l4 4-4 4-4-4z"/></g>` : "",
-          accessory(3) ? `<path d="M216 117q-10-13 0-18 9 5 0 18l10 5-10 5q-8-6 0-10Z" fill="#ee86ae"/>` : "",
-          accessory(4) ? `<g fill="#f6e3bd"><circle cx="218" cy="114" r="5"/><circle cx="228" cy="113" r="4"/></g>` : "",
-          accessory(5) ? `<g fill="#e8abd2"><circle cx="218" cy="119" r="5"/><circle cx="225" cy="119" r="4"/><circle cx="221" cy="113" r="4"/></g>` : "",
-          accessory(6) ? `<path d="M119 138 Q180 81 241 138" fill="none" stroke="#e9afc3" stroke-width="9" stroke-linecap="round"/>` : "",
-          accessory(7) ? `<path d="M117 141 Q180 84 243 141" fill="none" stroke="#987181" stroke-width="11" stroke-linecap="round"/>` : "",
-          accessory(8) ? `<path d="M115 119 Q180 88 246 116 L239 130 Q180 114 121 133Z" fill="#bac5d1"/><path d="M180 94v23" stroke="#dce2e8" stroke-width="2"/>` : "",
-          accessory(9) ? `<path d="M129 115 Q180 73 231 115 L225 101 Q180 58 135 101Z" fill="#baabc9"/>` : "",
-          accessory(10) || accessory(11) ? `<path d="M129 366 Q137 373 141 367 M219 367 Q224 373 231 366" fill="none" stroke="${accessory(10) ? "#e7cba9" : "#b9b8c4"}" stroke-width="4" stroke-linecap="round"/>` : "",
-          accessory(12) || accessory(13) ? `<g fill="none" stroke="${accessory(13) ? "#e6a6b7" : "#c1c2cb"}" stroke-width="2"><circle cx="169" cy="385" r="5"/><circle cx="190" cy="385" r="5"/></g>` : "",
-          accessory(14) ? `<path d="M151 570h58" stroke="#e4c3c5" stroke-width="3" stroke-dasharray="4 4"/>` : "",
-          accessory(15) || accessory(16) ? `<path d="M147 536 L150 584 M213 536 L210 584" stroke="${accessory(16) ? "#f3dce8" : "#f2eee8"}" stroke-width="8" stroke-linecap="round"/>` : "",
-          accessory(17) || accessory(18) ? `<path d="M149 420 L154 550 M211 420 L206 550" stroke="${accessory(18) ? "#38333c" : "#e8c9b8"}" stroke-width="13" opacity=".43"/>` : "",
-          accessory(19) ? `<path d="M151 250 Q180 266 210 250" fill="none" stroke="#ddaabe" stroke-width="4"/><circle cx="180" cy="263" r="4" fill="#f4d3df"/>` : ""
+          accessory(0) ? `<g fill="${accessoryColor(0, "#fff5f4")}" stroke="#9e766c" stroke-width="1.5"><circle cx="119" cy="185" r="5"/><path d="M119 190v11"/><circle cx="241" cy="185" r="5"/><path d="M241 190v11"/></g>` : "",
+          accessory(1) ? `<g fill="none" stroke="${accessoryColor(1, "#b5b6be")}" stroke-width="3"><circle cx="119" cy="184" r="8"/><circle cx="241" cy="184" r="8"/></g>` : "",
+          accessory(2) ? `<g fill="${accessoryColor(2, "#f4b6ca")}"><path d="M117 181l4 4-4 4-4-4z M243 181l4 4-4 4-4-4z"/></g>` : ""
+        ].join("");
+        const bodyAccessorySvg = [
+          accessory(10) || accessory(11) ? `<path d="M146 376q4 5 9 2m76-193q4 4 8 1" fill="none" stroke="${accessory(10) ? accessoryColor(10, "#e7cba9") : accessoryColor(11, "#b9b8c4")}" stroke-width="4" stroke-linecap="round"/>` : "",
+          accessory(12) || accessory(13) ? `<g fill="none" stroke="${accessory(13) ? accessoryColor(13, "#e6a6b7") : accessoryColor(12, "#c1c2cb")}" stroke-width="2"><circle cx="160" cy="394" r="4"/><circle cx="246" cy="173" r="4"/></g>` : "",
+          accessory(14) ? `<path d="M151 570h58" stroke="${accessoryColor(14, "#e4c3c5")}" stroke-width="3" stroke-dasharray="4 4"/>` : "",
+          accessory(15) || accessory(16) ? `<path d="M147 536 L150 584 M213 536 L210 584" stroke="${accessory(16) ? accessoryColor(16, "#f3dce8") : accessoryColor(15, "#f2eee8")}" stroke-width="8" stroke-linecap="round"/>` : "",
+          accessory(17) || accessory(18) ? `<path d="M149 420 L154 550 M211 420 L206 550" stroke="${accessory(18) ? accessoryColor(18, "#38333c") : accessoryColor(17, "#e8c9b8")}" stroke-width="13" opacity=".43"/>` : "",
+          accessory(19) ? `<path d="M151 250 Q180 266 210 250" fill="none" stroke="${accessoryColor(19, "#ddaabe")}" stroke-width="4"/><circle cx="180" cy="263" r="4" fill="#f4d3df"/>` : ""
+        ].join("");
+        const headAccessorySvg = [
+          accessory(3) ? `<path d="M216 117q-10-13 0-18 9 5 0 18l10 5-10 5q-8-6 0-10Z" fill="${accessoryColor(3, "#ee86ae")}" stroke="#a96882" stroke-width="1"/>` : "",
+          accessory(4) ? `<g fill="${accessoryColor(4, "#f6e3bd")}" stroke="#aa8d69" stroke-width=".8"><circle cx="218" cy="114" r="5"/><circle cx="228" cy="113" r="4"/></g>` : "",
+          accessory(5) ? `<g fill="${accessoryColor(5, "#e8abd2")}" stroke="#a66c91" stroke-width=".8"><circle cx="218" cy="119" r="5"/><circle cx="225" cy="119" r="4"/><circle cx="221" cy="113" r="4"/></g>` : "",
+          accessory(6) ? `<path d="M119 138Q180 81 241 138" fill="none" stroke="${accessoryColor(6, "#e9afc3")}" stroke-width="9" stroke-linecap="round"/>` : "",
+          accessory(7) ? `<path d="M117 141Q180 84 243 141" fill="none" stroke="${accessoryColor(7, "#987181")}" stroke-width="11" stroke-linecap="round"/>` : "",
+          accessory(8) ? `<path d="M115 119Q180 88 246 116L239 130Q180 114 121 133Z" fill="${accessoryColor(8, "#bac5d1")}" stroke="#77666c" stroke-width="1"/><path d="M180 94v23" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>` : "",
+          accessory(9) ? `<path d="M129 115Q180 73 231 115L225 101Q180 58 135 101Z" fill="${accessoryColor(9, "#baabc9")}" stroke="#77666c" stroke-width="1"/>` : ""
         ].join("");
 
         byId("doll").innerHTML = `
@@ -606,20 +632,16 @@
           ${rearHair}
           <path d="M166 222 L166 271 Q180 279 194 271 L194 222Z" fill="url(#skinGradient)"/>
           <g class="pose-arm left">
-            <path d="M148 270 Q137 272 131 288 Q126 305 125 326 L116 369 Q113 380 116 388 Q119 396 127 392 Q134 389 137 378 L151 329 Q159 304 158 286Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
-            <path d="M127 324 Q135 331 143 328 M117 369 Q123 374 132 373" class="skin-line" stroke-width="1.5"/>
-            <path d="M130 294 Q137 286 148 289 M119 377q5 3 10 1" class="joint-highlight" stroke-width="2"/>
-            <path d="M116 379 Q108 380 106 388 L101 406 Q100 412 104 414 Q108 416 110 411 L114 404 L111 416 Q111 421 115 421 Q119 421 119 416 L121 405 L121 416 Q122 420 126 419 Q130 418 128 413 L127 400 Q134 403 137 398 Q139 394 134 390 L127 383Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
-            <path d="M106 389q4 1 7 3m-1 6 6 1m0 7 6 1m-8 7 5 1" class="skin-line" stroke-width="1"/>
-            <path d="M108 386q3-2 6 0m6 11q4-2 7 0" class="joint-highlight" stroke-width="1.5"/>
+            <path d="M149 270 Q134 272 128 289 L116 316 Q111 329 119 337 Q127 343 135 333 L153 310 Q162 296 159 282Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M124 329 Q124 341 131 352 L145 379 Q149 388 156 385 Q164 382 159 374 L148 343 Q145 330 137 324Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M122 324q7 6 14 7m9 37q5 2 9-1" class="skin-line" stroke-width="1.5"/>
+            <path d="M131 294q6-7 14-7m-12 44q5 3 9 2m4 37q4 2 7 0" class="joint-highlight" stroke-width="2"/>
           </g>
           <g class="pose-arm right">
-            <path d="M212 270 Q223 272 229 288 Q234 305 235 326 L244 369 Q247 380 244 388 Q241 396 233 392 Q226 389 223 378 L209 329 Q201 304 202 286Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
-            <path d="M233 324 Q225 331 217 328 M243 369 Q237 374 228 373" class="skin-line" stroke-width="1.5"/>
-            <path d="M230 294 Q223 286 212 289 M241 377q-5 3-10 1" class="joint-highlight" stroke-width="2"/>
-            <path d="M244 379 Q252 380 254 388 L259 406 Q260 412 256 414 Q252 416 250 411 L246 404 L249 416 Q249 421 245 421 Q241 421 241 416 L239 405 L239 416 Q238 420 234 419 Q230 418 232 413 L233 400 Q226 403 223 398 Q221 394 226 390 L233 383Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
-            <path d="M254 389q-4 1-7 3m1 6-6 1m0 7-6 1m8 7-5 1" class="skin-line" stroke-width="1"/>
-            <path d="M252 386q-3-2-6 0m-6 11q-4-2-7 0" class="joint-highlight" stroke-width="1.5"/>
+            <path d="M211 270 Q225 261 234 242 L242 228 Q247 219 242 214 Q236 210 231 218 L213 238 L199 260Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M239 224 Q246 216 244 206 L239 188 Q237 180 232 181 Q227 183 230 191 L233 202 L228 193 Q225 189 222 192 Q220 195 223 201 L230 216 Q232 224 239 228Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M234 237q6-2 9 2m-11-34q-3 5-1 10" class="skin-line" stroke-width="1.5"/>
+            <path d="M226 249q5-4 10-3m-9-39q4-2 7 1" class="joint-highlight" stroke-width="2"/>
           </g>
           <path d="M149 267 Q180 255 211 267 L220 327 Q216 350 207 367 L204 402 Q180 412 156 402 L153 367 Q144 350 140 327Z" fill="url(#skinGradient)"/>
           <path d="M156 398 Q168 403 178 402 L174 452 Q171 482 170 516 L169 589 Q168 606 158 611 Q146 610 147 591 L143 509 Q141 474 140 429Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
@@ -629,6 +651,8 @@
           ${bottomShape}
           ${topShape}
           ${coatShape}
+          <path d="M145 377 Q139 381 141 389 L144 399 Q146 402 149 398 L150 392 L153 401 Q156 404 159 400 L157 391 L162 397 Q166 398 167 394 L160 382 Q157 377 151 377Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
+          <path d="M145 386q4 0 6 3m1 3q4 0 6 3m-10 2q3 1 5 0" class="skin-line" stroke-width="1"/>
           ${shoeShape}
           ${shoeDetail}
           <path d="M180 80 C149 80 128 103 128 142 C128 178 144 208 164 221 Q180 231 196 221 C216 208 232 178 232 142 C232 103 211 80 180 80Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
@@ -636,12 +660,18 @@
           <path d="M126 156q5-6 7 1m100-1q-5-6-7 1" class="skin-line" stroke-width="1.2"/>
           <path d="M139 119q10-24 34-28m-29 3q17-13 34-10" class="face-highlight" stroke-width="2"/>
           ${faceMakeup}
+          <path d="M233 181 Q228 177 230 171 L234 159 Q236 155 239 158 L238 170 L242 156 Q245 153 247 157 L246 170 L250 161 Q254 159 255 164 L252 177 Q254 184 247 190 L240 194Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
+          <path d="M234 174q3 1 5 0m3-1q3 0 5 1m-7 8q4 1 7 0" class="skin-line" stroke-width="1"/>
           ${accessorySvg}
-          ${bangs}
           <path d="M124 147 Q121 107 151 88 Q180 73 209 90 Q238 107 236 148 Q231 132 223 122 Q213 101 193 102 Q167 91 146 106 Q133 117 124 147Z" fill="${hairColor}"/>
           <path d="M124 147 Q121 107 151 88 Q180 73 209 90 Q238 107 236 148 Q231 132 223 122 Q213 101 193 102 Q167 91 146 106 Q133 117 124 147Z" fill="url(#hairGradient)"/>
+          ${fringe}
+          ${hairInk}
+          ${hairClip}
           ${pony ? `<path d="M133 127 Q159 105 177 127 Q173 146 140 144Z" fill="${hairColor}"/>` : ""}
           <path d="M135 219 Q180 232 225 219" fill="none" stroke="#d98e9e" stroke-width="1.2" opacity=".35"/>
+          ${headAccessorySvg}
+          ${bodyAccessorySvg}
         `;
       }
 
@@ -649,23 +679,31 @@
         const index = Number(item.id.split("-")[1]);
         const style = index < 5 ? "tank" : index < 10 ? "tee" : index < 15 ? "knit" : "fancy";
         const sleeve = style === "tank"
-          ? `<path d="M150 272 L157 260 L168 260 L172 280 L188 280 L192 260 L203 260 L210 272Z" fill="${item.color}"/>`
-          : `<path d="M149 271 Q137 274 132 292 L145 305 L153 288 M211 271 Q223 274 228 292 L215 305 L207 288Z" fill="${item.color}"/>`;
-        return `<g><path d="M151 270 Q180 278 209 270 L216 326 Q211 349 205 365 L204 399 Q180 405 156 399 L155 365 Q149 349 144 326Z" fill="${item.color}"/>${sleeve}<path d="M151 277 Q180 284 208 277" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/><path d="M157 373 Q180 378 203 373" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>${style === "fancy" ? `<path d="M176 284 Q164 275 163 285 Q163 293 180 301 Q197 293 197 285 Q196 275 184 284 L180 289Z" fill="#fff" opacity=".78"/>` : ""}<path d="M156 398 Q180 404 204 398" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/></g>`;
+          ? `<path d="M150 271L158 261 168 261 172 281 188 281 192 261 202 261 210 271 203 279 197 272 194 285 166 285 163 272 157 279Z" fill="${item.color}" stroke="#8c6872" stroke-width=".7"/>`
+          : `<path d="M149 270Q135 273 129 289L116 315Q113 322 120 327L130 333 145 307 155 290Z M211 270Q225 260 234 242L242 226Q246 219 242 215L235 211 227 221 209 239 199 263Z" fill="${item.color}" stroke="#8c6872" stroke-width=".8" stroke-linejoin="round"/>`;
+        const bodyPath = "M151 270Q180 278 209 270L216 326Q211 349 205 365L204 399Q180 405 156 399L155 365Q149 349 144 326Z";
+        const textile = index % 4 === 0
+          ? `<path d="M160 291v76m10-74v76m20-76v76m10-76v76" stroke="#fff" stroke-opacity=".23" stroke-width="1"/>`
+          : index % 4 === 1
+            ? `<g fill="#fff" opacity=".45"><circle cx="163" cy="301" r="1.4"/><circle cx="179" cy="297" r="1.4"/><circle cx="196" cy="301" r="1.4"/><circle cx="168" cy="317" r="1.4"/><circle cx="188" cy="317" r="1.4"/><circle cx="160" cy="333" r="1.4"/><circle cx="180" cy="333" r="1.4"/><circle cx="200" cy="333" r="1.4"/><circle cx="170" cy="349" r="1.4"/><circle cx="191" cy="349" r="1.4"/></g>`
+            : index % 4 === 2
+              ? `<path d="M158 294l8 7-8 7 8 7-8 7 8 7-8 7m35-42-8 7 8 7-8 7 8 7-8 7 8 7" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>`
+              : `<path d="M160 305q5-7 10 0t10 0 10 0 10 0m-40 23q5-7 10 0t10 0 10 0 10 0" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width="1.2"/>`;
+        return `<g><defs><clipPath id="topClip"><path d="${bodyPath}"/></clipPath></defs><path d="${bodyPath}" fill="${item.color}" stroke="#8c6872" stroke-width=".8"/>${sleeve}<g clip-path="url(#topClip)">${textile}</g><path d="M151 277Q180 284 208 277M157 373Q180 378 203 373" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/>${style === "fancy" ? `<path d="M176 284Q164 275 163 285Q163 293 180 301Q197 293 197 285Q196 275 184 284L180 289Z" fill="#fff" opacity=".82" stroke="#bc8b9b" stroke-width=".8"/>` : ""}<path d="M156 398Q180 404 204 398" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/></g>`;
       }
 
       function bottomShapeFor(item) {
         const index = Number(item.id.split("-")[1]);
         const color = item.color;
-        if (index < 5) return `<path d="M139 397 Q180 408 221 397 L234 494 Q180 507 126 494Z" fill="${color}"/><path d="M139 405L151 496 M160 408L167 500 M181 408V502 M201 406L196 500 M219 402L210 496" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
-        if (index < 10) return `<path d="M139 397 Q180 408 221 397 L224 446 Q180 457 136 446Z" fill="${color}"/><path d="M139 444Q180 455 224 444" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>`;
-        if (index < 15) return `<path d="M139 397 Q180 408 221 397 L248 576 Q180 591 112 576Z" fill="${color}"/><path d="M141 408 Q180 417 219 408 M157 418 Q164 500 154 575 M202 418 Q196 500 207 575" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;
-        return `<path d="M139 396 Q180 408 221 396 L218 479 L214 578 Q201 584 188 578 L179 471 L170 578 Q155 585 143 578 L142 478Z" fill="${color}"/><path d="M141 407 Q180 419 220 407 M179 412L179 474" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>`;
+        if (index < 5) return `<path d="M139 397Q180 408 221 397L234 494Q180 507 126 494Z" fill="${color}" stroke="#8c6872" stroke-width=".9"/><path d="M139 405L151 496M160 408L167 500M181 408V502M201 406L196 500M219 402L210 496" stroke="#fff" stroke-opacity=".42" stroke-width="1.7"/><path d="M130 488q50 11 100 0" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>`;
+        if (index < 10) return `<path d="M139 397Q180 408 221 397L224 446Q180 457 136 446Z" fill="${color}" stroke="#8c6872" stroke-width=".9"/><path d="M139 444Q180 455 224 444M150 406l-3 10m55-10 3 10" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="1.5"/><path d="M145 411q35 9 70 0" fill="none" stroke="#5d4c55" stroke-opacity=".4" stroke-width="1"/>`;
+        if (index < 15) return `<path d="M139 397Q180 408 221 397L248 576Q180 591 112 576Z" fill="${color}" stroke="#8c6872" stroke-width=".9"/><path d="M141 408Q180 417 219 408M157 418Q164 500 154 575M202 418Q196 500 207 575" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="1.8"/><path d="M115 570q65 12 130 0" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>`;
+        return `<path d="M139 396Q180 408 221 396L218 479L214 578Q201 584 188 578L179 471L170 578Q155 585 143 578L142 478Z" fill="${color}" stroke="#8c6872" stroke-width=".9"/><path d="M141 407Q180 419 220 407M179 412L179 474" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.8"/><path d="M148 421q11 6 22 0m20 0q11 6 22 0" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="1.2"/>`;
       }
 
       function coatShapeFor(item) {
         const shade = item.color;
-        return `<g><path d="M148 270 133 278 120 349 141 356 151 308 155 400 177 405 179 283Z" fill="${shade}" opacity=".96"/><path d="M212 270 227 278 240 349 219 356 209 308 205 400 183 405 181 283Z" fill="${shade}" opacity=".96"/><path d="M148 270 Q180 281 212 270 L207 323 Q204 351 202 400 Q180 406 158 400 Q156 351 153 323Z" fill="${shade}"/><path d="M151 279 164 299 179 285 196 299 209 279 M180 287v113 M138 295l9 5m76-5-9 5" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="1.8"/><path d="M159 367q21 6 42 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/></g>`;
+        return `<g><path d="M149 270Q134 272 128 289L116 316Q112 329 120 337L135 333 153 310 158 289Z M211 270Q225 261 234 242L242 228Q247 219 242 214L235 211 227 221 213 238 199 263Z" fill="${shade}" stroke="#66505c" stroke-width=".9"/><path d="M148 270Q180 281 212 270L207 323Q204 351 202 400Q180 406 158 400Q156 351 153 323Z" fill="${shade}" stroke="#66505c" stroke-width=".9"/><path d="M151 279L164 299 179 285 196 299 209 279M180 287v113M158 347h13m31 0h-13" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.8"/><path d="M160 366q20 6 40 0M163 315q-4 11-2 22m36-22q4 11 2 22" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.5"/><g fill="#efd5b0" stroke="#725663" stroke-width=".8"><circle cx="180" cy="316" r="2"/><circle cx="180" cy="331" r="2"/><circle cx="180" cy="346" r="2"/><circle cx="180" cy="361" r="2"/></g></g>`;
       }
 
       function updateSummary() {
@@ -708,7 +746,7 @@
       }
 
       function resetLook() {
-        state.selected = { outerwear: null, tops: 10, bottoms: 3, shoes: 0, hair: 7, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null };
+        state.selected = { outerwear: null, tops: 10, bottoms: 3, shoes: 0, hair: 2, accessories: [], skin: 1, shadow: null, lens: null, lip: 0, blush: null, liner: null, lashes: null };
         state.hairColor = null;
         byId("look-name").value = "설레는 봄날";
         renderItems();
