@@ -82,6 +82,14 @@
     .stage.drop-active { outline: 3px dashed #e879a4; outline-offset: -12px; background-color: #fff0f7; }
     .stage-hint { position: absolute; z-index: 2; top: 16px; left: 50%; width: max-content; max-width: 90%; padding: 8px 12px; border: 1px solid #f8e5ed; border-radius: 99px; background: #ffffffd9; color: #9a8194; font-size: 10px; transform: translateX(-50%); }
     .doll { position: relative; z-index: 1; width: min(100%, 398px); height: auto; max-height: 615px; overflow: visible; filter: drop-shadow(0 10px 10px #6948600b); }
+    .doll .pose-arm { transform-box: view-box; transform-origin: center; animation: arm-idle 4.8s ease-in-out infinite; }
+    .doll .pose-arm.right { animation-name: arm-idle-right; animation-delay: -2.4s; }
+    .doll .skin-line { fill: none; stroke: #9c6e69; stroke-linecap: round; stroke-linejoin: round; opacity: .36; }
+    .doll .joint-highlight { fill: none; stroke: #fff3ea; stroke-linecap: round; opacity: .75; }
+    .doll .face-highlight { fill: none; stroke: #fff8f1; stroke-linecap: round; opacity: .7; }
+    @keyframes arm-idle { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(1.2deg); } }
+    @keyframes arm-idle-right { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-1.2deg); } }
+    @media (prefers-reduced-motion: reduce) { .doll .pose-arm { animation: none; } }
     .stage-deco { position: absolute; z-index: 0; color: #e9a9c1; font-size: 19px; animation: twinkle 3s ease-in-out infinite; }
     .stage-deco.one { top: 20%; left: 13%; }.stage-deco.two { top: 36%; right: 10%; animation-delay: .9s; }.stage-deco.three { bottom: 19%; left: 15%; animation-delay: 1.7s; }
     @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.8) rotate(-10deg); } 50% { opacity: 1; transform: scale(1.13) rotate(10deg); } }
@@ -535,7 +543,16 @@
         const topShape = top ? topShapeFor(top) : "";
         const coatShape = coat ? coatShapeFor(coat) : "";
         const shoeColor = shoes?.color || "#45353f";
-        const shoeDetail = shoeIndex < 2
+        const shoeShape = shoes ? `
+          <path d="M139 610 Q152 603 169 610 L172 621 Q169 630 151 631 L132 628 Q129 622 139 610Z" fill="${shoeColor}" stroke="#493a42" stroke-width="1.2"/>
+          <path d="M190 610 Q205 603 219 610 L229 628 Q223 633 207 631 L190 628Z" fill="${shoeColor}" stroke="#493a42" stroke-width="1.2"/>
+          <path d="M136 626 Q151 632 170 626 M193 626 Q210 633 226 626" fill="none" stroke="#fff" stroke-width="2" opacity=".58"/>
+        ` : `
+          <path d="M143 604 Q155 600 168 606 Q176 612 172 621 Q167 629 150 628 L135 624 Q133 614 143 604Z M193 606 Q205 600 217 604 Q227 614 226 624 L210 628 Q193 629 188 621 Q184 612 193 606Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width="1"/>
+          <path d="M137 618q3-3 6 0m1 2q3-3 6 0m1 2q3-3 6 0m1-2q3-3 6 0m1-2q3-3 6 0m24 0q3-3 6 0m1 2q3-3 6 0m1 2q3-3 6 0m1-2q3-3 6 0m1-2q3-3 6 0" class="skin-line" stroke-width="1.1"/>
+          <path d="M144 609q5-4 9 0m6-1q4-3 7 1m29 0q4-4 8 0m3 1q4-3 7 1" class="joint-highlight" stroke-width="1.4"/>
+        `;
+        const shoeDetail = !shoes ? "" : shoeIndex < 2
           ? `<path d="M140 618 Q153 613 167 618 M194 618 Q208 613 222 618" fill="none" stroke="#f8e9df" stroke-width="3"/><path d="M143 612h23m31 0h23" stroke="${shoeColor}" stroke-width="2"/>`
           : shoeIndex < 6
             ? `<path d="M143 565 Q154 570 168 565 L168 622 Q151 630 135 625Z M192 565 Q205 570 217 565 L225 625 Q208 630 192 622Z" fill="${shoeColor}" stroke="#493a42" stroke-width="1"/><path d="M144 585h22m-21 7h21m27-7h22m-21 7h21" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`
@@ -544,18 +561,20 @@
               : `<path d="M143 617 Q154 613 167 617 M194 617 Q207 613 220 617" fill="none" stroke="#f8e9df" stroke-width="3"/><path d="M149 612l5 8m51-8-5 8" stroke="#f8e9df" stroke-width="2"/>`;
         const faceMakeup = `
           ${blush ? `<ellipse cx="146" cy="185" rx="12" ry="5" fill="${blush.color}" opacity=".28" filter="url(#softBlur)"/><ellipse cx="214" cy="185" rx="12" ry="5" fill="${blush.color}" opacity=".28" filter="url(#softBlur)"/>` : ""}
-          ${shadow ? `<path d="M145 157 Q157 151 168 158 L166 163 Q156 160 147 164Z M192 158 Q203 151 215 157 L213 164 Q203 160 194 163Z" fill="${shadow.color}" opacity=".48"/>` : ""}
-          <path d="M145 164 Q156 157 168 164 Q157 171 145 164Z M192 164 Q204 157 215 164 Q203 171 192 164Z" fill="#fff" stroke="#82686a" stroke-width="1.1"/>
-          <ellipse cx="156" cy="164" rx="4.3" ry="5" fill="${lens?.color || "#75503f"}"/><ellipse cx="203" cy="164" rx="4.3" ry="5" fill="${lens?.color || "#75503f"}"/>
-          <ellipse cx="156" cy="164" rx="2.1" ry="3" fill="#312b31"/><ellipse cx="203" cy="164" rx="2.1" ry="3" fill="#312b31"/>
-          <circle cx="157.5" cy="162.5" r="1.1" fill="#fff"/><circle cx="204.5" cy="162.5" r="1.1" fill="#fff"/>
-          ${liner ? `<path d="M144 163 Q156 156 169 163 M191 163 Q204 156 216 163" fill="none" stroke="${liner.color}" stroke-width="1.7" stroke-linecap="round"/><path d="M166 162l4-2 M214 162l4-2" fill="none" stroke="${liner.color}" stroke-width="1.5" stroke-linecap="round"/>` : ""}
-          ${lashes ? `<path d="M148 160l-2-3m8 1v-3m8 3 2-3m28 3 2-3m8 3v-3m8 3 2-3" stroke="#49343c" stroke-width="1.1" stroke-linecap="round"/>` : ""}
-          <path d="M145 153 Q156 149 167 153 M193 153 Q204 149 215 153" fill="none" stroke="#76535a" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M180 166 Q177 176 181 179" fill="none" stroke="#c98f80" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M169 192 Q180 188 191 192 Q185 200 180 200 Q175 200 169 192Z" fill="${lip?.color || "#cf7183"}"/>
+          ${shadow ? `<path d="M143 157 Q156 149 170 157 L167 164 Q156 160 146 165Z M190 157 Q204 149 217 157 L214 165 Q203 160 193 164Z" fill="${shadow.color}" opacity=".5"/>` : ""}
+          <path d="M144 164 Q156 156 170 163 Q159 174 145 167Z M190 163 Q204 156 216 164 Q215 167 214 168 Q200 174 190 163Z" fill="#fff" stroke="#82686a" stroke-width="1.1"/>
+          <ellipse cx="156" cy="164" rx="5.2" ry="6.1" fill="${lens?.color || "#75503f"}"/><ellipse cx="204" cy="164" rx="5.2" ry="6.1" fill="${lens?.color || "#75503f"}"/>
+          <ellipse cx="156" cy="164" rx="2.7" ry="3.8" fill="#312b31"/><ellipse cx="204" cy="164" rx="2.7" ry="3.8" fill="#312b31"/>
+          <circle cx="158" cy="162" r="1.5" fill="#fff"/><circle cx="206" cy="162" r="1.5" fill="#fff"/>
+          ${liner ? `<path d="M143 163 Q156 155 171 162 M189 162 Q204 155 217 163" fill="none" stroke="${liner.color}" stroke-width="2" stroke-linecap="round"/><path d="m168 162 5-3m42 3 5-3" fill="none" stroke="${liner.color}" stroke-width="1.5" stroke-linecap="round"/>` : ""}
+          ${lashes ? `<path d="m148 160-3-4m10 2v-5m9 6 3-4m26 4 3-4m8 3v-5m8 5 3-4" stroke="#49343c" stroke-width="1.2" stroke-linecap="round"/>` : ""}
+          <path d="M143 153 Q156 147 170 153 M190 153 Q204 147 217 153" fill="none" stroke="#76535a" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M180 165 Q176 177 180 180 Q183 181 185 178 M176 181q4 2 8 0" fill="none" stroke="#c98f80" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M168 192 Q175 189 180 191 Q186 189 192 192 Q186 201 180 201 Q174 201 168 192Z" fill="${lip?.color || "#cf7183"}"/>
           <path d="M169 192 Q180 196 191 192" fill="none" stroke="#9e5363" stroke-width="1"/>
-          ${lip ? `<path d="M174 193q6-3 12 0" fill="none" stroke="#f7c0c7" stroke-width="1.5" stroke-linecap="round"/>` : ""}`;
+          ${lip ? `<path d="M174 193q6-3 12 0" fill="none" stroke="#f7c0c7" stroke-width="1.5" stroke-linecap="round"/>` : ""}
+          <path d="M135 178q2 8 7 11m76-11q-2 8-7 11" class="face-highlight" stroke-width="1.3"/>
+          <path d="M172 207q8 5 16 0" fill="none" stroke="#bd7d7e" stroke-width="1" opacity=".3"/>`;
 
         const accessorySvg = [
           accessory(0) ? `<g fill="#fff5f4" stroke="#d9bdab" stroke-width="2"><circle cx="119" cy="185" r="5"/><path d="M119 190v11"/><circle cx="241" cy="185" r="5"/><path d="M241 190v11"/></g>` : "",
@@ -586,20 +605,36 @@
           <ellipse cx="180" cy="634" rx="104" ry="11" fill="#b7839d" opacity=".12"/>
           ${rearHair}
           <path d="M166 222 L166 271 Q180 279 194 271 L194 222Z" fill="url(#skinGradient)"/>
-          <path d="M148 270 Q132 274 126 302 L111 374 Q108 389 118 393 Q129 397 135 381 L154 317Z" fill="url(#skinGradient)"/>
-          <path d="M212 270 Q228 274 234 302 L249 374 Q252 389 242 393 Q231 397 225 381 L206 317Z" fill="url(#skinGradient)"/>
+          <g class="pose-arm left">
+            <path d="M148 270 Q137 272 131 288 Q126 305 125 326 L116 369 Q113 380 116 388 Q119 396 127 392 Q134 389 137 378 L151 329 Q159 304 158 286Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M127 324 Q135 331 143 328 M117 369 Q123 374 132 373" class="skin-line" stroke-width="1.5"/>
+            <path d="M130 294 Q137 286 148 289 M119 377q5 3 10 1" class="joint-highlight" stroke-width="2"/>
+            <path d="M116 379 Q108 380 106 388 L101 406 Q100 412 104 414 Q108 416 110 411 L114 404 L111 416 Q111 421 115 421 Q119 421 119 416 L121 405 L121 416 Q122 420 126 419 Q130 418 128 413 L127 400 Q134 403 137 398 Q139 394 134 390 L127 383Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
+            <path d="M106 389q4 1 7 3m-1 6 6 1m0 7 6 1m-8 7 5 1" class="skin-line" stroke-width="1"/>
+            <path d="M108 386q3-2 6 0m6 11q4-2 7 0" class="joint-highlight" stroke-width="1.5"/>
+          </g>
+          <g class="pose-arm right">
+            <path d="M212 270 Q223 272 229 288 Q234 305 235 326 L244 369 Q247 380 244 388 Q241 396 233 392 Q226 389 223 378 L209 329 Q201 304 202 286Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+            <path d="M233 324 Q225 331 217 328 M243 369 Q237 374 228 373" class="skin-line" stroke-width="1.5"/>
+            <path d="M230 294 Q223 286 212 289 M241 377q-5 3-10 1" class="joint-highlight" stroke-width="2"/>
+            <path d="M244 379 Q252 380 254 388 L259 406 Q260 412 256 414 Q252 416 250 411 L246 404 L249 416 Q249 421 245 421 Q241 421 241 416 L239 405 L239 416 Q238 420 234 419 Q230 418 232 413 L233 400 Q226 403 223 398 Q221 394 226 390 L233 383Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8" stroke-linejoin="round"/>
+            <path d="M254 389q-4 1-7 3m1 6-6 1m0 7-6 1m8 7-5 1" class="skin-line" stroke-width="1"/>
+            <path d="M252 386q-3-2-6 0m-6 11q-4-2-7 0" class="joint-highlight" stroke-width="1.5"/>
+          </g>
           <path d="M149 267 Q180 255 211 267 L220 327 Q216 350 207 367 L204 402 Q180 412 156 402 L153 367 Q144 350 140 327Z" fill="url(#skinGradient)"/>
-          <path d="M156 398 Q168 403 178 402 L171 591 Q169 615 157 615 Q146 613 148 591 L140 429Z" fill="url(#skinGradient)"/>
-          <path d="M182 402 Q193 403 204 398 L220 429 L212 591 Q214 613 202 615 Q190 615 189 591Z" fill="url(#skinGradient)"/>
+          <path d="M156 398 Q168 403 178 402 L174 452 Q171 482 170 516 L169 589 Q168 606 158 611 Q146 610 147 591 L143 509 Q141 474 140 429Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+          <path d="M182 402 Q193 403 204 398 L220 429 Q219 471 217 509 L212 591 Q214 610 202 611 Q190 606 189 589 L188 516 Q187 482 184 452Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+          <path d="M143 451 Q156 460 172 452 M188 452 Q203 460 219 451 M145 508 Q157 514 170 508 M188 508 Q201 514 216 508" class="skin-line" stroke-width="1.8"/>
+          <path d="M146 457q12 5 24 0m20 0q12 5 25 0m-68 57q11 4 22 0m20 0q11 4 22 0" class="joint-highlight" stroke-width="1.8"/>
           ${bottomShape}
           ${topShape}
           ${coatShape}
-          <path d="M143 609 Q153 601 169 611 L169 622 Q168 631 151 631 L132 628 Q130 621 143 609Z" fill="${shoeColor}"/>
-          <path d="M190 611 Q204 601 219 609 L229 628 Q224 633 207 631 L190 628Z" fill="${shoeColor}"/>
-          <path d="M137 627 Q151 632 169 627 M194 627 Q210 633 227 627" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>
+          ${shoeShape}
           ${shoeDetail}
-          <path d="M180 80 C149 80 128 103 128 142 C128 178 144 208 164 221 Q180 231 196 221 C216 208 232 178 232 142 C232 103 211 80 180 80Z" fill="url(#skinGradient)"/>
-          <ellipse cx="128" cy="158" rx="6" ry="11" fill="url(#skinGradient)"/><ellipse cx="232" cy="158" rx="6" ry="11" fill="url(#skinGradient)"/>
+          <path d="M180 80 C149 80 128 103 128 142 C128 178 144 208 164 221 Q180 231 196 221 C216 208 232 178 232 142 C232 103 211 80 180 80Z" fill="url(#skinGradient)" stroke="#b98077" stroke-width=".8"/>
+          <ellipse cx="128" cy="158" rx="7" ry="12" fill="url(#skinGradient)"/><ellipse cx="232" cy="158" rx="7" ry="12" fill="url(#skinGradient)"/>
+          <path d="M126 156q5-6 7 1m100-1q-5-6-7 1" class="skin-line" stroke-width="1.2"/>
+          <path d="M139 119q10-24 34-28m-29 3q17-13 34-10" class="face-highlight" stroke-width="2"/>
           ${faceMakeup}
           ${accessorySvg}
           ${bangs}
